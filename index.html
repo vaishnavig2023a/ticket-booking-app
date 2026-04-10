@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>CineMagic - Smart Seat Booking | Ticket Reservation</title>
+    <!-- Google Fonts + Font Awesome for icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #10131c 0%, #1a1f2c 100%);
+            min-height: 100vh;
+            padding: 2rem 1.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* main booking card */
+        .booking-container {
+            max-width: 1300px;
+            width: 100%;
+            background: rgba(18, 22, 35, 0.75);
+            backdrop-filter: blur(2px);
+            border-radius: 2.5rem;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255,255,255,0.05);
+            padding: 1.8rem 2rem;
+            border: 1px solid rgba(255,255,255,0.08);
+            transition: all 0.2s;
+        }
+
+        /* header area */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 1.2rem;
+        }
+        .title-section h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #F9F3E2, #FFD966);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+        .title-section p {
+            color: #9aa3bb;
+            font-size: 0.9rem;
+            margin-top: 6px;
+        }
+        .badge-area {
+            background: #232838;
+            padding: 0.5rem 1.2rem;
+            border-radius: 60px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #FFD966;
+            box-shadow: inset 0 0 0 1px rgba(255,215,0,0.2);
+        }
+        .badge-area i {
+            margin-right: 6px;
+        }
+
+        /* legend */
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            background: #0f111c;
+            padding: 0.8rem 1.5rem;
+            border-radius: 2rem;
+            margin-bottom: 2rem;
+            justify-content: center;
+            border: 1px solid #2a2f3f;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #cdd6f4;
+        }
+        .seat-sample {
+            width: 32px;
+            height: 32px;
+            border-radius: 12px 12px 8px 8px;
+            background: #2c3548;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+        }
+        .seat-sample.available { background: #2b5e3b; box-shadow: 0 0 0 1px #4caf7f; }
+        .seat-sample.selected { background: #1e6f9f; box-shadow: 0 0 0 1px #5bc0ff; }
+        .seat-sample.booked { background: #942828; box-shadow: 0 0 0 1px #c25c5c; }
+
+        /* seat map grid */
+        .screen-wrapper {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .screen {
+            background: linear-gradient(180deg, #2d3348, #0b0e17);
+            width: 80%;
+            max-width: 550px;
+            margin: 0 auto;
+            padding: 0.7rem;
+            border-radius: 20px 20px 8px 8px;
+            letter-spacing: 4px;
+            font-weight: 600;
+            color: #b9c8ff;
+            font-size: 0.9rem;
+            box-shadow: 0 10px 20px -5px rgba(0,0,0,0.5);
+            border-bottom: 3px solid #f5b042;
+        }
+        .seat-map {
+            margin: 1.5rem 0 1rem;
+            overflow-x: auto;
+            padding-bottom: 0.5rem;
+        }
+        .seats-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+            min-width: 550px;
+        }
+        .seat-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .row-label {
+            width: 42px;
+            font-weight: 700;
+            color: #ffdf9c;
+            background: #1e2335;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 20px;
+            font-size: 1rem;
+            height: 42px;
+        }
+        .seats-container {
+            display: flex;
+            flex-wrap: nowrap;
+            gap: 0.55rem;
+            flex: 1;
+        }
+        .seat {
+            width: 52px;
+            height: 52px;
+            background: #2c3548;
+            border-radius: 14px 14px 10px 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #eef3ff;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .seat.available {
+            background: #2b6e3e;
+            background: linear-gradient(145deg, #2f7a44, #236135);
+        }
+        .seat.selected {
+            background: #1f7aa8;
+            background: linear-gradient(145deg, #2c8bc0, #1a6088);
+            box-shadow: 0 0 0 2px #ffdd99, 0 4px 8px black;
+            transform: scale(0.98);
+        }
+        .seat.booked {
+            background: #8b2c2c;
+            background: linear-gradient(145deg, #a53a3a, #762424);
+            cursor: not-allowed;
+            opacity: 0.7;
+            filter: grayscale(0.1);
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.3);
+        }
+        .seat.available:hover {
+            transform: translateY(-3px);
+            background: #3e9a55;
+            box-shadow: 0 8px 14px rgba(0,0,0,0.3);
+        }
+        .seat.selected:hover {
+            transform: scale(0.97);
+        }
+
+        /* summary panel */
+        .booking-panel {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            margin-top: 2rem;
+            padding-top: 1rem;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        .selection-info {
+            background: #0c0f19;
+            border-radius: 1.5rem;
+            padding: 1rem 1.5rem;
+            flex: 2;
+            min-width: 200px;
+        }
+        .selection-info h4 {
+            font-size: 0.9rem;
+            color: #b9c3e6;
+            margin-bottom: 0.5rem;
+        }
+        .selected-seats-badge {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: #ffdfa5;
+            word-break: break-word;
+        }
+        .total-price {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #F5C542;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        button {
+            background: #2e3a55;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: white;
+            cursor: pointer;
+            transition: 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+        button i {
+            font-size: 1rem;
+        }
+        .btn-primary {
+            background: #d97706;
+            background: linear-gradient(95deg, #e68a2e, #c95f0a);
+            color: white;
+            box-shadow: 0 4px 12px rgba(217,119,6,0.3);
+        }
+        .btn-primary:hover {
+            background: #f28c2e;
+            transform: translateY(-2px);
+        }
+        .btn-secondary {
+            background: #323c54;
+        }
+        .btn-secondary:hover {
+            background: #404e6e;
+        }
+        .btn-reset {
+            background: #2d2a3e;
+            border: 1px solid #5a5478;
+        }
+        .message-area {
+            margin-top: 1.2rem;
+            background: #00000040;
+            border-radius: 2rem;
+            padding: 0.7rem 1.2rem;
+            font-size: 0.85rem;
+            color: #e2e8ff;
+            backdrop-filter: blur(4px);
+            text-align: center;
+        }
+        .error-message {
+            color: #ffb4a2;
+            background: #631f1f60;
+        }
+        .success-message {
+            color: #b0f7b0;
+            background: #1c572c60;
+        }
+        footer {
+            text-align: center;
+            margin-top: 1.2rem;
+            font-size: 0.7rem;
+            color: #5f6a8a;
+        }
+        @media (max-width: 700px) {
+            .booking-container { padding: 1rem; }
+            .seat { width: 42px; height: 42px; font-size: 0.7rem; }
+            .row-label { width: 36px; height: 36px; font-size: 0.85rem; }
+            .total-price { font-size: 1.3rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="booking-container">
+    <div class="header">
+        <div class="title-section">
+            <h1><i class="fas fa-ticket-alt"></i> CineMagic · SeatBook</h1>
+            <p>Real-time availability | Smart duplicate prevention | Secure booking logic</p>
+        </div>
+        <div class="badge-area">
+            <i class="fas fa-shield-alt"></i> Anti-duplicate protection active
+        </div>
+    </div>
+
+    <!-- Legend -->
+    <div class="legend">
+        <div class="legend-item"><div class="seat-sample available"></div><span>Available</span></div>
+        <div class="legend-item"><div class="seat-sample selected"></div><span>Your selection</span></div>
+        <div class="legend-item"><div class="seat-sample booked"></div><span>Already booked</span></div>
+        <div class="legend-item"><i class="fas fa-couch"></i> <span>Click seat → toggle selection</span></div>
+    </div>
+
+    <!-- Screen simulation -->
+    <div class="screen-wrapper">
+        <div class="screen"><i class="fas fa-film"></i>  SCREEN  <i class="fas fa-camera"></i></div>
+    </div>
+
+    <!-- Seat Map container -->
+    <div class="seat-map" id="seatMapContainer">
+        <!-- dynamic seats injected via JS -->
+        <div class="seats-grid" id="seatsGrid"></div>
+    </div>
+
+    <!-- Booking panel -->
+    <div class="booking-panel">
+        <div class="selection-info">
+            <h4><i class="fas fa-chair"></i> Selected seats</h4>
+            <div class="selected-seats-badge" id="selectedSeatsList">—</div>
+        </div>
+        <div class="selection-info" style="flex: 1; text-align: right;">
+            <h4>Total amount</h4>
+            <div class="total-price" id="totalPrice">$0</div>
+        </div>
+        <div class="action-buttons">
+            <button class="btn-secondary" id="clearBtn"><i class="fas fa-eraser"></i> Clear</button>
+            <button class="btn-primary" id="bookBtn"><i class="fas fa-check-circle"></i> Book Now</button>
+            <button class="btn-reset" id="resetBtn"><i class="fas fa-sync-alt"></i> Reset Demo</button>
+        </div>
+    </div>
+    <div class="message-area" id="globalMessage">
+        <i class="fas fa-info-circle"></i> Click on any available seat. Booked seats are locked.
+    </div>
+    <footer>⚡ Seat availability validation + duplicate booking prevention (booked seats cannot be reselected or rebooked)</footer>
+</div>
+
+<script>
+    // ------ CONFIGURATION ------
+    const ROWS = ['A', 'B', 'C', 'D', 'E', 'F'];
+    const COLUMNS = 8;          // seats 1 to 8
+    const TICKET_PRICE = 12.50; // dollars
+
+    // Pre-booked seats (demonstrate availability validation)
+    const INITIAL_BOOKED_SEATS = [
+        'A1', 'A2', 'B3', 'C5', 'D7', 'E4', 'F2',   // regular pre-booked
+        'B6', 'C2', 'D4', 'E7'                      // extra occupied for demo
+    ];
+
+    // ----- Data models -----
+    let seats = [];            // array of seat objects { id, row, col, booked }
+    let selectedSeatIds = new Set();   // store selected seat IDs (strings like "A1")
+
+    // Helper: generate seat data from initial booked set
+    function buildSeatData() {
+        const seatArray = [];
+        for (let r of ROWS) {
+            for (let c = 1; c <= COLUMNS; c++) {
+                const seatId = `${r}${c}`;
+                const isBooked = INITIAL_BOOKED_SEATS.includes(seatId);
+                seatArray.push({
+                    id: seatId,
+                    row: r,
+                    col: c,
+                    booked: isBooked
+                });
+            }
+        }
+        return seatArray;
+    }
+
+    // Update UI: render entire seat map based on current seats & selectedSeatIds
+    function renderSeatMap() {
+        const gridContainer = document.getElementById('seatsGrid');
+        if (!gridContainer) return;
+        gridContainer.innerHTML = '';
+        
+        // Build a map for quick lookup (optional but we have seats array)
+        for (let row of ROWS) {
+            const rowDiv = document.createElement('div');
+            rowDiv.className = 'seat-row';
+            
+            // row label
+            const labelSpan = document.createElement('div');
+            labelSpan.className = 'row-label';
+            labelSpan.innerText = row;
+            rowDiv.appendChild(labelSpan);
+            
+            const seatsContainer = document.createElement('div');
+            seatsContainer.className = 'seats-container';
+            
+            // get seats for current row
+            const rowSeats = seats.filter(seat => seat.row === row);
+            // sort by column
+            rowSeats.sort((a,b) => a.col - b.col);
+            
+            rowSeats.forEach(seat => {
+                const seatDiv = document.createElement('div');
+                seatDiv.className = 'seat';
+                // add status classes
+                if (seat.booked) {
+                    seatDiv.classList.add('booked');
+                } else if (selectedSeatIds.has(seat.id)) {
+                    seatDiv.classList.add('selected');
+                } else {
+                    seatDiv.classList.add('available');
+                }
+                // display seat number (column)
+                seatDiv.innerText = seat.col;
+                // store seat identifier
+                seatDiv.dataset.id = seat.id;
+                seatDiv.dataset.booked = seat.booked;
+                seatsContainer.appendChild(seatDiv);
+            });
+            rowDiv.appendChild(seatsContainer);
+            gridContainer.appendChild(rowDiv);
+        }
+        updateSummaryPanel();
+    }
+
+    // update selected seats display + total price
+    function updateSummaryPanel() {
+        const selectedListSpan = document.getElementById('selectedSeatsList');
+        const totalSpan = document.getElementById('totalPrice');
+        const selectedArray = Array.from(selectedSeatIds);
+        if (selectedArray.length === 0) {
+            selectedListSpan.innerHTML = '— no seats selected —';
+            totalSpan.innerText = `$0`;
+        } else {
+            // format seat IDs nicely
+            selectedListSpan.innerHTML = selectedArray.map(id => `<span style="background:#2a3148; padding:4px 10px; border-radius:40px; margin:0 4px 4px 0; display:inline-block;">${id}</span>`);
+            const total = selectedArray.length * TICKET_PRICE;
+            totalSpan.innerText = `$${total.toFixed(2)}`;
+        }
+    }
+
+    // show feedback message (error / success)
+    let messageTimeout;
+    function setMessage(text, isError = false) {
+        const msgDiv = document.getElementById('globalMessage');
+        if (!msgDiv) return;
+        msgDiv.innerHTML = `<i class="fas ${isError ? 'fa-exclamation-triangle' : 'fa-circle-check'}"></i> ${text}`;
+        msgDiv.classList.remove('error-message', 'success-message');
+        if (isError) {
+            msgDiv.classList.add('error-message');
+        } else {
+            msgDiv.classList.add('success-message');
+        }
+        if (messageTimeout) clearTimeout(messageTimeout);
+        messageTimeout = setTimeout(() => {
+            if (msgDiv) {
+                msgDiv.classList.remove('error-message', 'success-message');
+                msgDiv.innerHTML = `<i class="fas fa-info-circle"></i> Click on any available seat. Booked seats are locked.`;
+            }
+        }, 3200);
+    }
+
+    // core seat selection logic (toggle) with availability validation
+    function handleSeatClick(seatId) {
+        // find seat object in current state
+        const seatObj = seats.find(s => s.id === seatId);
+        if (!seatObj) return;
+        
+        // Seat availability validation: if seat is already booked -> cannot select/deselect
+        if (seatObj.booked) {
+            setMessage(`❌ Seat ${seatId} is already BOOKED. Cannot select it.`, true);
+            return;
+        }
+        
+        // toggle selection (duplicate prevention: Set ensures no duplicate selection)
+        if (selectedSeatIds.has(seatId)) {
+            selectedSeatIds.delete(seatId);
+            setMessage(`Seat ${seatId} removed from selection`, false);
+        } else {
+            selectedSeatIds.add(seatId);
+            setMessage(`✅ Seat ${seatId} added to your booking`, false);
+        }
+        // re-render to update visual styles
+        renderSeatMap();
+    }
+
+    // BOOKING: final validation + duplicate booking prevention & availability check
+    function processBooking() {
+        if (selectedSeatIds.size === 0) {
+            setMessage("⚠️ No seats selected. Please choose at least one seat.", true);
+            return;
+        }
+        
+        // IMPORTANT: Seat availability validation before booking (double-check with current 'booked' flag)
+        const selectedSeatsArray = Array.from(selectedSeatIds);
+        const unavailableSeats = [];
+        
+        for (let seatId of selectedSeatsArray) {
+            const seat = seats.find(s => s.id === seatId);
+            // if seat is already booked (could have been changed? but selection only from available, 
+            // but we re-validate for robustness)
+            if (seat && seat.booked) {
+                unavailableSeats.push(seatId);
+            }
+        }
+        
+        if (unavailableSeats.length > 0) {
+            setMessage(`🚫 Booking failed! Seat(s) ${unavailableSeats.join(', ')} are no longer available (already booked). Refresh selection.`, true);
+            // Also clear those unavailable seats from selected set to keep UI consistent
+            unavailableSeats.forEach(seatId => {
+                if (selectedSeatIds.has(seatId)) selectedSeatIds.delete(seatId);
+            });
+            renderSeatMap();
+            return;
+        }
+        
+        // D U P L I C A T E   B O O K I N G   P R E V E N T I O N
+        // We also make sure that none of the selected seats are already booked (redundant but safe)
+        // Additionally we will mark them as booked and also ensure that if someone double clicks
+        // booking button, it won't re-book same seats because after marking them as booked, 
+        // second booking call will find them unavailable (empty selected seats after clearing).
+        
+        // Mark all selected seats as booked (atomic operation)
+        for (let seatId of selectedSeatIds) {
+            const targetSeat = seats.find(s => s.id === seatId);
+            if (targetSeat && !targetSeat.booked) {
+                targetSeat.booked = true;
+            }
+        }
+        
+        // success message with seat list
+        const bookedList = Array.from(selectedSeatIds).join(', ');
+        setMessage(`🎟️ Successfully booked ${selectedSeatIds.size} seat(s): ${bookedList}. Total: $${(selectedSeatIds.size * TICKET_PRICE).toFixed(2)}`, false);
+        
+        // clear selection after successful booking (prevents any duplicate re-booking of same seats)
+        selectedSeatIds.clear();
+        
+        // re-render UI (booked seats will appear red & not selectable)
+        renderSeatMap();
+    }
+    
+    // Clear current selection (only remove selected seats, doesn't affect booked status)
+    function clearSelection() {
+        if (selectedSeatIds.size === 0) {
+            setMessage("No seats selected to clear.", false);
+            return;
+        }
+        selectedSeatIds.clear();
+        renderSeatMap();
+        setMessage("🗑️ All selected seats have been cleared.", false);
+    }
+    
+    // Reset demo to initial state: restore original booked seats + clear any new bookings & selections
+    function resetToInitial() {
+        // rebuild seats from initial booked set
+        const freshSeats = buildSeatData();
+        // replace global seats array
+        seats.length = 0;
+        seats.push(...freshSeats);
+        // clear all selections
+        selectedSeatIds.clear();
+        // re-render
+        renderSeatMap();
+        setMessage("🔄 Demo reset: All original seat availability restored. Bookings reset.", false);
+    }
+    
+    // Event delegation: listen to clicks inside seat map
+    function setupEventDelegation() {
+        const gridContainer = document.getElementById('seatsGrid');
+        if (!gridContainer) return;
+        gridContainer.addEventListener('click', (e) => {
+            // find actual seat element (might click on inner text)
+            let targetEl = e.target.closest('.seat');
+            if (!targetEl) return;
+            const seatId = targetEl.dataset.id;
+            if (!seatId) return;
+            // prevent clicks on booked seats from toggling (already handled in handleSeatClick but we also prevent default style)
+            // extra safety: if seat is booked, do not call toggle logic
+            const seatObj = seats.find(s => s.id === seatId);
+            if (seatObj && seatObj.booked) {
+                setMessage(`🔒 Seat ${seatId} is already booked and cannot be selected.`, true);
+                return;
+            }
+            handleSeatClick(seatId);
+        });
+    }
+    
+    // initialize application
+    function init() {
+        seats = buildSeatData();
+        selectedSeatIds.clear();
+        renderSeatMap();
+        setupEventDelegation();
+        
+        // attach button listeners
+        const bookBtn = document.getElementById('bookBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        
+        if (bookBtn) bookBtn.addEventListener('click', processBooking);
+        if (clearBtn) clearBtn.addEventListener('click', clearSelection);
+        if (resetBtn) resetBtn.addEventListener('click', resetToInitial);
+        
+        // additional duplicate booking prevention on UI: disable any accidental double booking
+        // but processBooking already uses state validations; also button does not cause duplicate because after booking selection cleared
+        // also we add a small visual helper: no double events.
+        setMessage("✨ Ready! Select available seats and book. Duplicate bookings are fully blocked.", false);
+    }
+    
+    // start everything when DOM ready
+    document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
